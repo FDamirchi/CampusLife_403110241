@@ -1,3 +1,4 @@
+import '../core/locale.dart';
 import 'package:flutter/material.dart';
 import '../core/app_theme.dart';
 
@@ -46,9 +47,9 @@ class ColorDot extends StatelessWidget {
 
 Future<bool> confirmDelete(BuildContext context, String subject) async {
   final answer = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-    title: const Text('حذف مورد'), content: Text('«$subject» حذف شود؟'),
-    actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-      TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('حذف'))],
+    title: Text(tr('حذف مورد', "Delete item")), content: Text(tr('«$subject» حذف شود؟', "Delete \"$subject\"?")),
+    actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('انصراف', "Cancel"))),
+      TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('حذف', "Delete")))],
   ));
   return answer ?? false;
 }

@@ -1,3 +1,4 @@
+import '../core/locale.dart';
 import 'package:flutter/material.dart';
 
 import '../core/app_theme.dart';
@@ -31,16 +32,16 @@ class _SchedulePageState extends State<SchedulePage> {
     return SafeArea(child: Column(children: [
       Padding(padding: const EdgeInsets.fromLTRB(20, 24, 20, 8), child: Row(children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('جدول زمانی', style: Theme.of(context).textTheme.headlineMedium),
-          const Text('برنامه هفتگی کلاس‌های شما', style: TextStyle(color: AppColors.muted)),
+          Text(tr('جدول زمانی', "Timetable"), style: Theme.of(context).textTheme.headlineMedium),
+          Text(tr('برنامه هفتگی کلاس‌های شما', "Your weekly class schedule"), style: TextStyle(color: AppColors.muted)),
         ])),
-        IconButton.filledTonal(tooltip: 'افزودن درس', onPressed: () => showCourseEditor(context, widget.store), icon: const Icon(Icons.add)),
+        IconButton.filledTonal(tooltip: tr('افزودن درس', "Add course"), onPressed: () => showCourseEditor(context, widget.store), icon: const Icon(Icons.add)),
       ])),
       Padding(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8), child: Row(children: [
-        Expanded(child: Text('${widget.store.courses.length} درس • ${widget.store.totalUnits} واحد', style: Theme.of(context).textTheme.bodySmall)),
-        SegmentedButton<bool>(segments: const [
-          ButtonSegment(value: false, label: Text('روزانه'), icon: Icon(Icons.view_agenda_outlined)),
-          ButtonSegment(value: true, label: Text('هفتگی'), icon: Icon(Icons.grid_view_outlined)),
+        Expanded(child: Text(tr('${widget.store.courses.length} درس • ${widget.store.totalUnits} واحد', "${widget.store.courses.length} courses • ${widget.store.totalUnits} credits"), style: Theme.of(context).textTheme.bodySmall)),
+        SegmentedButton<bool>(segments: [
+          ButtonSegment(value: false, label: Text(tr('روزانه', "Daily")), icon: Icon(Icons.view_agenda_outlined)),
+          ButtonSegment(value: true, label: Text(tr('هفتگی', "Weekly")), icon: Icon(Icons.grid_view_outlined)),
         ], selected: {showWeek}, onSelectionChanged: (choice) => setState(() => showWeek = choice.first)),
       ])),
       if (!showWeek) ...[
@@ -50,14 +51,14 @@ class _SchedulePageState extends State<SchedulePage> {
           itemCount: 7,
           separatorBuilder: (_, __) => const SizedBox(width: 8),
           itemBuilder: (_, i) => ChoiceChip(
-            label: Text(dayNames[i]), selected: day == i,
+            label: Text(dayNames[(i+widget.store.weekStart)%7]), selected: day == (i+widget.store.weekStart)%7,
             selectedColor: AppColors.indigo.withValues(alpha: 0.15),
-            onSelected: (_) => setState(() => day = i),
+            onSelected: (_) => setState(() => day = (i+widget.store.weekStart)%7),
           ),
         )),
         Expanded(child: meetings.isEmpty
-          ? const EmptyState(title: 'کلاسی در این روز ثبت نشده', icon: Icons.event_busy,
-              subtitle: 'با افزودن درس، برنامه این روز تکمیل می‌شود.')
+          ? EmptyState(title: tr('کلاسی در این روز ثبت نشده', "No classes scheduled for this day"), icon: Icons.event_busy,
+              subtitle: tr('با افزودن درس، برنامه این روز تکمیل می‌شود.', "Add a course to complete this schedule."))
           : ListView.separated(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
               itemCount: meetings.length,
@@ -85,13 +86,14 @@ class _SchedulePageState extends State<SchedulePage> {
                 ]));
               },
             )),
-      ] else Expanded(child: _WeekGrid(courses: widget.store.courses, onCourseTap: openCourse)),
+      ] else Expanded(child: _WeekGrid(courses: widget.store.courses, onCourseTap: openCourse, firstDay: widget.store.weekStart)),
     ]));
   }
 }
 
 class _WeekGrid extends StatelessWidget {
-  const _WeekGrid({required this.courses, required this.onCourseTap});
+  const _WeekGrid({required this.courses, required this.onCourseTap, required this.firstDay});
+  final int firstDay;
   final List<Course> courses;
   final ValueChanged<String> onCourseTap;
   static const double hourHeight = 64;
@@ -108,8 +110,8 @@ class _WeekGrid extends StatelessWidget {
         Row(children: [
           const SizedBox(width: 58),
           for (int i = 0; i < 7; i++)
-            SizedBox(width: dayWidth, height: 46, child: Center(child: Text(dayNames[i],
-              style: TextStyle(color: i == weekdayIndex(DateTime.now()) ? AppColors.indigo : Theme.of(context).colorScheme.onSurface,
+            SizedBox(width: dayWidth, height: 46, child: Center(child: Text(dayNames[(i+firstDay)%7],
+              style: TextStyle(color: (i+firstDay)%7 == weekdayIndex(DateTime.now()) ? AppColors.indigo : Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700, fontSize: 12)))),
         ]),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -127,7 +129,7 @@ class _WeekGrid extends StatelessWidget {
                     child: const Divider(height: 1, color: AppColors.border)),
                 for (final course in courses)
                   for (final meeting in course.meetings)
-                    if (meeting.day == day && meeting.end > startHour * 60 && meeting.start < endHour * 60)
+                    if (meeting.day == (day+firstDay)%7 && meeting.end > startHour * 60 && meeting.start < endHour * 60)
                       Positioned(
                         top: ((meeting.start.clamp(startHour * 60, endHour * 60) - startHour * 60) / 60) * hourHeight,
                         height: (((meeting.end.clamp(startHour * 60, endHour * 60) -

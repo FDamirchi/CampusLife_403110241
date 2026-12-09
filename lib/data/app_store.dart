@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/entities.dart';
+import '../core/locale.dart';
 
 /// Single source of truth for the offline app.
 /// All mutations notify the UI immediately and are persisted in write order.
@@ -21,13 +22,31 @@ class AppStore extends ChangeNotifier {
   String semester = 'نیمسال جاری';
   bool notificationsEnabled = false;
   bool darkMode = false;
+  bool followSystemTheme = false;
+  String language = 'fa';
+  int weekStart = 0; // Saturday, using the existing meeting-day indexing.
+  bool onboardingDone = false;
+  String studentId = '403110241';
+  String profileImage = '';
   int defaultReminder = 60;
   DateTime? termStart, termEnd;
   List<Map<String, dynamic>> archivedTerms = [];
   String faculty = '';
 
-  void updateSettings({bool? dark, int? reminder, String? facultyName}) {
-    darkMode = dark ?? darkMode; defaultReminder = reminder ?? defaultReminder; faculty = facultyName ?? faculty; _save();
+  void updateSettings({bool? dark, int? reminder, String? facultyName, bool? systemTheme, String? locale, int? firstDay, bool? setupDone, String? studentNumber, String? image}) {
+    if (dark != null) { darkMode = dark; followSystemTheme = false; }
+    followSystemTheme = systemTheme ?? followSystemTheme;
+    if (locale != null && locale != language) {
+      language = locale == 'en' ? 'en' : 'fa';
+      weekStart = language == 'en' ? 2 : 0;
+    }
+    if (firstDay != null) { weekStart = firstDay.clamp(0, 6).toInt(); }
+    onboardingDone = setupDone ?? onboardingDone;
+    studentId = studentNumber ?? studentId;
+    profileImage = image ?? profileImage;
+    defaultReminder = reminder ?? defaultReminder;
+    faculty = facultyName ?? faculty;
+    _save();
   }
   void updateTermDates(DateTime start, DateTime end) {
     if (end.isBefore(start)) throw ArgumentError('Invalid term dates');
@@ -72,7 +91,7 @@ class AppStore extends ChangeNotifier {
     department = parsed.department;
     semester = parsed.semester;
     notificationsEnabled = parsed.notifications;
-    darkMode = parsed.darkMode; defaultReminder = parsed.defaultReminder; faculty = parsed.faculty;
+    darkMode = parsed.darkMode; followSystemTheme = parsed.followSystemTheme; language = parsed.language; weekStart = parsed.weekStart; onboardingDone = parsed.onboardingDone; studentId = parsed.studentId; profileImage = parsed.profileImage; defaultReminder = parsed.defaultReminder; faculty = parsed.faculty;
     termStart = parsed.termStart; termEnd = parsed.termEnd; archivedTerms = parsed.archivedTerms;
     _save();
     await flush();
@@ -87,19 +106,19 @@ class AppStore extends ChangeNotifier {
     department = parsed.department;
     semester = parsed.semester;
     notificationsEnabled = parsed.notifications;
-    darkMode = parsed.darkMode; defaultReminder = parsed.defaultReminder; faculty = parsed.faculty;
+    darkMode = parsed.darkMode; followSystemTheme = parsed.followSystemTheme; language = parsed.language; weekStart = parsed.weekStart; onboardingDone = parsed.onboardingDone; studentId = parsed.studentId; profileImage = parsed.profileImage; defaultReminder = parsed.defaultReminder; faculty = parsed.faculty;
     termStart = parsed.termStart; termEnd = parsed.termEnd; archivedTerms = parsed.archivedTerms;
   }
 
   _ParsedBackup _parseJson(String json) {
     try {
       final data = jsonDecode(json);
-      if (data is! Map<String, dynamic>) throw const FormatException('ساختار فایل پشتیبان نامعتبر است.');
+      if (data is! Map<String, dynamic>) throw FormatException(tr('ساختار فایل پشتیبان نامعتبر است.', 'Invalid backup structure.'));
       final coursesRaw = data['courses'];
       final tasksRaw = data['tasks'];
       final eventsRaw = data['events'];
       if (coursesRaw is! List || tasksRaw is! List || eventsRaw is! List) {
-        throw const FormatException('فهرست درس‌ها، فعالیت‌ها یا رویدادها وجود ندارد.');
+        throw FormatException(tr('فهرست درس‌ها، فعالیت‌ها یا رویدادها وجود ندارد.', 'Missing courses, activities or events.'));
       }
       final c = coursesRaw.map((e) => Course.fromJson(Map<String, dynamic>.from(e as Map))).toList();
       final t = tasksRaw.map((e) => AcademicTask.fromJson(Map<String, dynamic>.from(e as Map))).toList();
@@ -107,23 +126,23 @@ class AppStore extends ChangeNotifier {
       final ids = c.map((e) => e.id).toSet();
       if (ids.length != c.length || t.map((e) => e.id).toSet().length != t.length ||
           v.map((e) => e.id).toSet().length != v.length) {
-        throw const FormatException('شناسه تکراری در داده‌ها وجود دارد.');
+        throw FormatException(tr('شناسه تکراری در داده‌ها وجود دارد.', 'Duplicate IDs in data.'));
       }
       if (t.any((e) => !ids.contains(e.courseId))) {
-        throw const FormatException('یک فعالیت به درس ناموجود اشاره می‌کند.');
+        throw FormatException(tr('یک فعالیت به درس ناموجود اشاره می‌کند.', 'An activity references a missing course.'));
       }
       for (final course in c) {
         if (course.name.trim().isEmpty || course.units < 1 || course.units > 6 || (course.grade != null && (!course.grade!.isFinite || course.grade! < 0 || course.grade! > 20)) ||
             course.meetings.any((m) => m.day < 0 || m.day > 6 || m.start < 0 || m.end > 1440 || m.start >= m.end)) {
-          throw const FormatException('اطلاعات یک درس نامعتبر است.');
+          throw FormatException(tr('اطلاعات یک درس نامعتبر است.', 'Invalid course data.'));
         }
       }
       if (v.any((e) => e.start < 0 || e.end > 1440 || e.start >= e.end)) {
-        throw const FormatException('ساعت یک رویداد نامعتبر است.');
+        throw FormatException(tr('ساعت یک رویداد نامعتبر است.', 'Invalid event time.'));
       }
       final archives = ((data['archivedTerms'] as List?) ?? []).map((e) => Map<String,dynamic>.from(e as Map)).toList();
       for(final archive in archives) {
-        if (archive['name'] is! String) throw const FormatException('ترم آرشیوشده نامعتبر است.');
+        if (archive['name'] is! String) throw FormatException(tr('ترم آرشیوشده نامعتبر است.', 'Invalid archived semester.'));
         _parseJson(jsonEncode({'courses':archive['courses'],'tasks':archive['tasks'],'events':[]}));
       }
       return _ParsedBackup(
@@ -132,20 +151,21 @@ class AppStore extends ChangeNotifier {
         department: (data['department'] as String?) ?? department,
         semester: (data['semester'] as String?) ?? semester,
         notifications: (data['notificationsEnabled'] as bool?) ?? false,
-        darkMode: data['darkMode'] as bool? ?? false, defaultReminder: (data['defaultReminder'] as int? ?? 60).clamp(1,10080).toInt(), faculty: data['faculty'] as String? ?? '',
+        darkMode: data['darkMode'] as bool? ?? false, followSystemTheme: data['followSystemTheme'] as bool? ?? false, language: data['language'] == 'en' ? 'en' : 'fa', weekStart: (data['weekStart'] as int? ?? (data['language'] == 'en' ? 2 : 0)).clamp(0,6).toInt(), onboardingDone: data['onboardingDone'] as bool? ?? true, studentId: data['studentId'] as String? ?? '403110241', profileImage: data['profileImage'] as String? ?? '', defaultReminder: (data['defaultReminder'] as int? ?? 60).clamp(1,10080).toInt(), faculty: data['faculty'] as String? ?? '',
         termStart: DateTime.tryParse(data['termStart'] as String? ?? ''), termEnd: DateTime.tryParse(data['termEnd'] as String? ?? ''), archivedTerms: archives,
       );
     } on FormatException {
       rethrow;
     } catch (_) {
-      throw const FormatException('فایل پشتیبان معتبر نیست یا نسخه آن پشتیبانی نمی‌شود.');
+      throw FormatException(tr('فایل پشتیبان معتبر نیست یا نسخه آن پشتیبانی نمی‌شود.', 'Invalid or unsupported backup.'));
     }
   }
 
   Map<String, dynamic> _snapshot() => {
     'schemaVersion': 2,
+    'followSystemTheme': followSystemTheme, 'language': language, 'weekStart': weekStart, 'onboardingDone': onboardingDone, 'profileImage': profileImage,
     'darkMode': darkMode, 'defaultReminder': defaultReminder, 'faculty': faculty, 'termStart': termStart?.toIso8601String(), 'termEnd': termEnd?.toIso8601String(), 'archivedTerms': archivedTerms,
-    'studentId': '403110241',
+    'studentId': studentId,
     'courses': courses.map((e) => e.toJson()).toList(),
     'tasks': tasks.map((e) => e.toJson()).toList(),
     'events': events.map((e) => e.toJson()).toList(),
@@ -233,6 +253,13 @@ class AppStore extends ChangeNotifier {
     _save();
   }
 
+  double? get cumulativeGpa {
+    final all = [...courses, for (final term in archivedTerms) for (final c in (term['courses'] as List)) Course.fromJson(Map<String,dynamic>.from(c as Map))];
+    final graded = all.where((c) => c.grade != null);
+    final credits = graded.fold<int>(0, (n,c) => n + c.units);
+    return credits == 0 ? null : graded.fold<double>(0, (n,c) => n + c.grade! * c.units) / credits;
+  }
+
   void updateProfile({required String name, required String departmentName, required String semesterName, required bool notify}) {
     studentName = name.trim();
     department = departmentName.trim();
@@ -247,7 +274,7 @@ class AppStore extends ChangeNotifier {
   }
 
   void _seedExamples() {
-    archivedTerms = []; termStart = null; termEnd = null; darkMode = false; defaultReminder = 60; faculty = ''; 
+    archivedTerms = []; termStart = null; termEnd = null; defaultReminder = 60; faculty = ''; profileImage = ''; studentId = '403110241'; 
     studentName = 'دانشجوی شریف';
     department = 'مهندسی کامپیوتر';
     semester = 'نیمسال جاری';
@@ -278,14 +305,16 @@ class AppStore extends ChangeNotifier {
 }
 
 class _ParsedBackup {
-  const _ParsedBackup({required this.courses, required this.tasks, required this.events, required this.name, required this.department, required this.semester, required this.notifications, required this.darkMode, required this.defaultReminder, required this.faculty, required this.termStart, required this.termEnd, required this.archivedTerms});
+  const _ParsedBackup({required this.courses, required this.tasks, required this.events, required this.name, required this.department, required this.semester, required this.notifications, required this.darkMode, required this.followSystemTheme, required this.language, required this.weekStart, required this.onboardingDone, required this.studentId, required this.profileImage, required this.defaultReminder, required this.faculty, required this.termStart, required this.termEnd, required this.archivedTerms});
   final List<Course> courses;
   final List<AcademicTask> tasks;
   final List<CampusEvent> events;
   final String name;
   final String department;
   final String semester;
-  final bool notifications, darkMode;
+  final bool notifications, darkMode, followSystemTheme, onboardingDone;
+  final String language, studentId, profileImage;
+  final int weekStart;
   final int defaultReminder;
   final String faculty;
   final DateTime? termStart, termEnd;

@@ -4,35 +4,49 @@ import 'core/app_theme.dart';
 import 'data/app_store.dart';
 import 'pages/app_shell.dart';
 import 'core/reminders.dart';
+import 'core/locale.dart';
+import 'pages/startup_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final store = AppStore();
   await store.initialize();
-  runApp(CampusLifeApp(store: store));
+  runApp(CampusLifeApp(store: store, showStartup: true));
   ReminderService.attach(store);
 }
 
 class CampusLifeApp extends StatefulWidget {
-  const CampusLifeApp({required this.store, super.key});
+  const CampusLifeApp({required this.store, this.showStartup = false, super.key});
   final AppStore store;
+  final bool showStartup;
   @override
   State<CampusLifeApp> createState() => _CampusLifeAppState();
 }
 
 class _CampusLifeAppState extends State<CampusLifeApp> {
-  late bool _darkMode;
+  late bool _darkMode, _followSystem;
+  late String _language;
+  late int _weekStart;
+
+  void _readPreferences() {
+    _darkMode = widget.store.darkMode;
+    _followSystem = widget.store.followSystemTheme;
+    _language = widget.store.language;
+    _weekStart = widget.store.weekStart;
+    AppLocale.english = _language == 'en';
+    AppLocale.weekStart = _weekStart;
+  }
 
   @override
   void initState() {
     super.initState();
-    _darkMode = widget.store.darkMode;
+    _readPreferences();
     widget.store.addListener(_onStoreChanged);
   }
 
   void _onStoreChanged() {
-    if (mounted && _darkMode != widget.store.darkMode) {
-      setState(() => _darkMode = widget.store.darkMode);
+    if (mounted && (_darkMode != widget.store.darkMode || _followSystem != widget.store.followSystemTheme || _language != widget.store.language || _weekStart != widget.store.weekStart)) {
+      setState(_readPreferences);
     }
   }
 
@@ -41,7 +55,7 @@ class _CampusLifeAppState extends State<CampusLifeApp> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.store != widget.store) {
       oldWidget.store.removeListener(_onStoreChanged);
-      _darkMode = widget.store.darkMode;
+      _readPreferences();
       widget.store.addListener(_onStoreChanged);
     }
   }
@@ -55,10 +69,9 @@ class _CampusLifeAppState extends State<CampusLifeApp> {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: '403110241', debugShowCheckedModeBanner: false,
-    theme: buildTheme(), darkTheme:buildTheme(dark:true), themeMode:_darkMode?ThemeMode.dark:ThemeMode.light, locale: const Locale('fa'),
+    theme: buildTheme(), darkTheme:buildTheme(dark:true), themeMode: _followSystem ? ThemeMode.system : (_darkMode ? ThemeMode.dark : ThemeMode.light), locale: Locale(_language),
     supportedLocales: const [Locale('fa'), Locale('en')],
     localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
-    builder: (context, child) => Directionality(textDirection: TextDirection.rtl, child: child ?? const SizedBox.shrink()),
-    home: AppShell(store: widget.store),
+    home: widget.showStartup ? StartupPage(store: widget.store) : AppShell(store: widget.store),
   );
 }

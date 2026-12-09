@@ -1,3 +1,4 @@
+import '../core/locale.dart';
 import 'package:flutter/material.dart';
 import '../core/persian_dates.dart';
 
@@ -96,11 +97,11 @@ class AcademicTask {
   DateTime get initialDeadline => originalDeadline ?? deadline;
   double get progress => done ? 1 : kind == 'project' && phases.isNotEmpty ? phases.where((p) => p.done).length / phases.length : kind == 'assignment' && items.isNotEmpty ? items.where((i) => i.done).length / items.length : (kind == 'exam' || kind == 'quiz') ? prep / 100 : 0;
   String get status {
-    if (done) return 'تکمیل‌شده';
+    if (done) return tr('تکمیل‌شده', "Completed");
     final due = createdAt == null && deadline.hour == 0 && deadline.minute == 0 ? DateTime(deadline.year, deadline.month, deadline.day, 23, 59, 59) : deadline;
-    if (DateTime.now().isAfter(due)) return 'دیرکرده';
-    if (extensions.isNotEmpty) return 'دارای تمدید';
-    return progress > 0 ? 'در حال انجام' : 'شروع‌نشده';
+    if (DateTime.now().isAfter(due)) return tr('دیرکرده', "Overdue");
+    if (extensions.isNotEmpty) return tr('دارای تمدید', "Extended");
+    return progress > 0 ? tr('در حال انجام', "In progress") : tr('شروع‌نشده', "Not started");
   }
   AcademicTask copyWith({String? title, String? kind, DateTime? deadline, String? details, bool? done, DateTime? originalDeadline, List<DeadlineExtension>? extensions, List<ChecklistItem>? items, List<ProjectPhase>? phases, String? examType, String? location, String? seat, String? topics, int? prep, int? reminderMinutes}) => AcademicTask(
     id: id, courseId: courseId, title: title ?? this.title, kind: kind ?? this.kind,
@@ -125,7 +126,7 @@ class AcademicTask {
 }
 
 class CampusEvent {
-  const CampusEvent({required this.id, required this.title, required this.date, required this.start, required this.end, required this.location, required this.kind, this.notes = '', this.reminderMinutes = -1, this.organizer = ''});
+  const CampusEvent({required this.id, required this.title, required this.date, required this.start, required this.end, required this.location, required this.kind, this.notes = '', this.reminderMinutes = -1, this.organizer = '', this.poster = ''});
   final String id;
   final String title;
   final DateTime date;
@@ -133,36 +134,36 @@ class CampusEvent {
   final int end;
   final String location;
   final String kind;
-  final String notes, organizer;
+  final String notes, organizer, poster;
   final int reminderMinutes;
-  CampusEvent copyWith({String? title, DateTime? date, int? start, int? end, String? location, String? kind, String? notes, int? reminderMinutes, String? organizer}) => CampusEvent(
+  CampusEvent copyWith({String? title, DateTime? date, int? start, int? end, String? location, String? kind, String? notes, int? reminderMinutes, String? organizer, String? poster}) => CampusEvent(
     id: id, title: title ?? this.title, date: date ?? this.date,
     start: start ?? this.start, end: end ?? this.end, location: location ?? this.location,
-    kind: kind ?? this.kind, notes: notes ?? this.notes, reminderMinutes: reminderMinutes ?? this.reminderMinutes, organizer: organizer ?? this.organizer,
+    kind: kind ?? this.kind, notes: notes ?? this.notes, reminderMinutes: reminderMinutes ?? this.reminderMinutes, organizer: organizer ?? this.organizer, poster: poster ?? this.poster,
   );
-  Map<String, dynamic> toJson() => {'id': id, 'title': title, 'date': date.toIso8601String(), 'start': start, 'end': end, 'location': location, 'kind': kind, 'notes': notes, 'reminderMinutes': reminderMinutes, 'organizer': organizer};
+  Map<String, dynamic> toJson() => {'id': id, 'title': title, 'date': date.toIso8601String(), 'start': start, 'end': end, 'location': location, 'kind': kind, 'notes': notes, 'reminderMinutes': reminderMinutes, 'organizer': organizer, 'poster': poster};
   factory CampusEvent.fromJson(Map<String, dynamic> j) => CampusEvent(
     id: j['id'] as String, title: j['title'] as String,
     date: DateTime.parse(j['date'] as String), start: j['start'] as int,
     end: j['end'] as int, location: j['location'] as String,
-    kind: j['kind'] as String, notes: (j['notes'] ?? '') as String, reminderMinutes: j['reminderMinutes'] as int? ?? -1, organizer: j['organizer'] as String? ?? '',
+    kind: j['kind'] as String, notes: (j['notes'] ?? '') as String, reminderMinutes: j['reminderMinutes'] as int? ?? -1, organizer: j['organizer'] as String? ?? '', poster: j['poster'] as String? ?? '',
   );
 }
 
-const dayNames = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
+List<String> get dayNames => [tr('شنبه', "Saturday"), tr('یکشنبه', "Sunday"), tr('دوشنبه', "Monday"), tr('سه‌شنبه', "Tuesday"), tr('چهارشنبه', "Wednesday"), tr('پنجشنبه', "Thursday"), tr('جمعه', "Friday")];
 int weekdayIndex(DateTime d) => (d.weekday + 1) % 7;
 String twoDigits(int number) => number.toString().padLeft(2, '0');
 String clockTime(int minutes) => '${twoDigits(minutes ~/ 60)}:${twoDigits(minutes % 60)}';
-String dateText(DateTime d) => PersianDate.fromDate(d).toString();
+String dateText(DateTime d) => AppLocale.english ? '${d.year}-${twoDigits(d.month)}-${twoDigits(d.day)}' : PersianDate.fromDate(d).toString();
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 String kindName(String kind) {
   switch (kind) {
-    case 'assignment': return 'تکلیف';
-    case 'project': return 'پروژه';
-    case 'exam': return 'امتحان';
-    case 'quiz': return 'کوییز';
+    case 'assignment': return tr('تکلیف', "Assignment");
+    case 'project': return tr('پروژه', "Project");
+    case 'exam': return tr('امتحان', "Exam");
+    case 'quiz': return tr('کوییز', "Quiz");
     default: return kind;
   }
 }
 
-const eventKinds = {'personal':'شخصی', 'university':'دانشگاهی', 'academic':'آموزشی', 'workshop':'کارگاه', 'seminar':'سمینار', 'cultural':'فرهنگی', 'sports':'ورزشی', 'other':'سایر'};
+Map<String,String> get eventKinds => {'personal':tr('شخصی', "Personal"), 'university':tr('دانشگاهی', "University"), 'academic':tr('آموزشی', "Academic"), 'workshop':tr('کارگاه', "Workshop"), 'seminar':tr('سمینار', "Seminar"), 'cultural':tr('فرهنگی', "Cultural"), 'sports':tr('ورزشی', "Sports"), 'other':tr('سایر', "Other")};

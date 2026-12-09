@@ -21,7 +21,7 @@ void main() {
     expect(find.text('CampusLife'), findsWidgets);
     await tester.tap(find.text('کلاس‌ها').last);
     await tester.pumpAndSettle();
-    expect(find.text('کلاس‌های من'), findsOneWidget);
+    expect(find.text('دروس تحصیلی'), findsOneWidget);
     await tester.tap(find.text('برنامه').last);
     await tester.pumpAndSettle();
     expect(find.text('جدول زمانی'), findsOneWidget);

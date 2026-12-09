@@ -1,3 +1,4 @@
+import 'locale.dart';
 import 'package:flutter/material.dart';
 
 const persianMonths = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
@@ -40,18 +41,21 @@ class PersianDate {
   @override String toString() => '$year/${month.toString().padLeft(2, '0')}/${day.toString().padLeft(2, '0')}';
 }
 Future<DateTime?> pickPersianDate(BuildContext context, DateTime initial) async {
+  if (AppLocale.english) {
+    return showDatePicker(context: context, initialDate: initial, firstDate: DateTime(1900), lastDate: DateTime(2200));
+  }
   var selected = PersianDate.fromDate(initial);
   var month = PersianDate(selected.year, selected.month, 1);
   return showDialog<DateTime>(context: context, builder: (dialog) => StatefulBuilder(builder: (context, setState) => AlertDialog(
     title: const Text('انتخاب تاریخ شمسی'),
     content: SizedBox(width: 350, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
       Row(children: [IconButton(onPressed: () => setState(() => month = month.shiftMonth(-1)), icon: const Icon(Icons.chevron_right)), Expanded(child: Text('${persianMonths[month.month-1]} ${month.year}', textAlign: TextAlign.center)), IconButton(onPressed: () => setState(() => month = month.shiftMonth(1)), icon: const Icon(Icons.chevron_left))]),
-      Row(children: [for (final d in ['ش','ی','د','س','چ','پ','ج']) Expanded(child: Center(child: Text(d)))]),
+      Row(children: [for (int i=0;i<7;i++) Expanded(child: Center(child: Text(const ['ش','ی','د','س','چ','پ','ج'][(i+AppLocale.weekStart)%7])))]),
       GridView.count(crossAxisCount: 7, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), children: [
-        for (int i=0; i<(month.toDate().weekday+1)%7; i++) const SizedBox.shrink(),
+        for (int i=0; i<((month.toDate().weekday+1)-AppLocale.weekStart)%7; i++) const SizedBox.shrink(),
         for (int d=1; d<=month.daysInMonth; d++) InkWell(onTap: () => setState(() => selected=PersianDate(month.year,month.month,d)), child: Center(child: Text('$d', style: TextStyle(fontWeight: selected.year==month.year && selected.month==month.month && selected.day==d ? FontWeight.bold : FontWeight.normal, color: selected.year==month.year && selected.month==month.month && selected.day==d ? Theme.of(context).colorScheme.primary : null)))),
-      ]), Text('انتخاب: $selected'),
+      ]), Text(tr('انتخاب: $selected', "Selected: $selected")),
     ]))),
-    actions: [TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('انصراف')), FilledButton(onPressed: () => Navigator.pop(dialog,selected.toDate()), child: const Text('تأیید'))],
+    actions: [TextButton(onPressed: () => Navigator.pop(dialog), child: Text(tr('انصراف', "Cancel"))), FilledButton(onPressed: () => Navigator.pop(dialog,selected.toDate()), child: Text(tr('تأیید', "Confirm")))],
   )));
 }
