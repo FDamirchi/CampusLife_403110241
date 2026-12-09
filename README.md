@@ -1,98 +1,187 @@
-# CampusLife — Student 403110241
+<p align="center">
+  <img src="assets/CampusLife_Logo.png" alt="CampusLife logo" width="112" />
+</p>
 
-Offline Flutter application for the Sharif Mobile Programming HW2 assignment.
+<h1 align="center">CampusLife</h1>
+<p align="center">Offline Academic Planner • Flutter / Android</p>
+<p align="center">تمرین دوم درس برنامه‌سازی موبایل | دانشگاه صنعتی شریف | نیمسال اول ۱۴۰۵–۱۴۰۶</p>
+<p align="center">
+  <img alt="Flutter 3.47.3" src="https://img.shields.io/badge/Flutter-3.47.3-02569B?logo=flutter" />
+  <img alt="Android" src="https://img.shields.io/badge/Platform-Android-3DDC84?logo=android" />
+  <img alt="21 tests passed locally" src="https://img.shields.io/badge/Local%20tests-21%20passed-238636" />
+</p>
 
-> **Verification status:** This repository is a comprehensive **source implementation**, not a verified pixel-perfect port of Figcraft. The original `.figcraft` file, Product Overview PDF, and database schema could not be retrieved in this environment; Flutter and Android SDKs were not installed. Source structure and file integrity were inspected, but **compilation, widget tests and APK build must be run in Flutter or GitHub Actions** before submission. Do not submit it as fully tested without a successful build and manual review.
+<div dir="rtl">
 
-## Source files & functionality
+## معرفی پروژه
 
-| Screen | What works in the source |
+**CampusLife** اپلیکیشنی برای مدیریت زندگی تحصیلی دانشجویان است. هدف این تمرین، تبدیل طرح مصوب Figcraft به یک برنامه قابل اجرا با رابط کاربری منسجم، پیمایش بین صفحات و تعاملات عملی است. برنامه با Flutter توسعه داده شده و اطلاعات را به‌صورت محلی نگهداری می‌کند؛ برای استفاده از آن نیازی به ثبت‌نام، سرور یا اتصال اینترنت نیست.
+
+| مشخصه | مقدار |
 | --- | --- |
-| Home | Summary statistics, today's classes, upcoming tasks, completion toggles, upcoming events, quick actions |
-| Timetable | Daily schedule and full-week timeline, navigating to lesson details, add lessons |
-| Courses | Active semester course cards, search, add course, navigate to details |
-| Course details | Instructor, room, all meeting slots; create/update/delete/complete assignments, projects, exams and quizzes; filter by type; edit/delete course |
-| Calendar | Day selection, navigate months, markers for deadlines/events, event editing and task navigation |
-| Events | University/personal filters, create/edit/delete, time/date/location/notes |
-| Profile | Edit identity, display academic information, store preferences, import/export JSON backups, reset mock data |
+| شماره دانشجویی | `403110241` |
+| نام نمایشی برنامه در Android | `403110241` |
+| Application ID | `ir.sharif.mp.s403110241` |
+| نسخه برنامه | `1.0.0+1` |
+| پلتفرم تحویل | Android |
+| زبان‌ها | فارسی (RTL) و انگلیسی (LTR) |
 
-### Domain and code layout
+## امکانات برنامه
 
-- `lib/models/entities.dart`: strongly typed course, time slot, academic task, and campus event models with JSON serialization.
-- `lib/data/app_store.dart`: `ChangeNotifier` state, CRUD, local persistence, relational cascading delete, backup import/export validation, timetable collision detection.
-- `lib/core/app_theme.dart`: centralized color and typography values. **Placeholder values** pending design inspection.
-- `lib/widgets/editors.dart`: modal forms, validation, multi-session class editing and collision warnings.
-- `lib/widgets/common.dart`: shared cards, headings, confirmation dialogs and empty states.
-- `lib/pages/`: UI pages, course detail and adaptive app shell.
-- `test/`: store unit tests and UI smoke tests.
-- `.github/workflows/flutter-ci.yml`: CI job that runs analysis/tests and builds a release APK artifact.
-- `tool/build_apk.sh` and `tool/build_apk.ps1`: local setup, verification and APK build scripts.
+| بخش | قابلیت‌ها |
+| --- | --- |
+| خانه | خلاصه وضعیت تحصیلی، واحدهای جاری، معدل کل، کلاس‌های امروز، فعالیت‌های نزدیک و میانبرها |
+| جدول زمانی | نمایش روزانه و هفتگی، جلسات چندگانه هر درس، هشدار تداخل زمانی کلاس‌ها |
+| درس‌ها | افزودن، ویرایش و حذف درس، جست‌وجو، فیلتر روز هفته و درس‌های دارای پروژه |
+| جزئیات درس | مشخصات درس و استاد، مدیریت تکلیف، پروژه، امتحان و کوییز، فیلتر فعالیت‌ها |
+| تکالیف | چک‌لیست سؤال‌ها، درصد پیشرفت، وضعیت تکمیل، تمدید موعد و ثبت دلیل تمدید |
+| پروژه‌ها | فازهای پروژه، موعد هر فاز، چک‌لیست وظایف و پیگیری پیشرفت |
+| امتحان‌ها | میان‌ترم، پایان‌ترم و کوییز، زمان و مکان، مباحث، شماره صندلی و درصد آمادگی |
+| تقویم | نمای هفتگی و ماهانه، تقویم شمسی در فارسی و میلادی در انگلیسی، نمایش کلاس‌ها و فعالیت‌ها، فیلتر درس و نوع فعالیت |
+| رویدادها | ثبت، ویرایش، حذف، دسته‌بندی، زمان، مکان، تصویر و یادآوری رویداد |
+| پروفایل و نیمسال | ویرایش مشخصات و تصویر دانشجو، ثبت نمره، معدل وزنی ترم و کل، آرشیو ترم و شروع نیمسال جدید |
+| تنظیمات و جست‌وجو | جست‌وجوی سراسری با فیلتر، زبان، روز آغاز هفته، تم روشن، تاریک و مطابق سیستم |
+| مدیریت داده‌ها | ذخیره آفلاین، خروجی فایل JSON، بازیابی فایل با اعتبارسنجی و تأیید جایگزینی اطلاعات |
+| شروع و امنیت محلی | نمایش لوگوی رسمی، راه‌اندازی اولیه، PIN اختیاری و باز کردن قفل با بیومتریک دستگاه در صورت پشتیبانی |
+| یادآوری‌ها | اعلان محلی اندروید برای موعد فعالیت‌ها و رویدادها با مجوز کاربر |
 
-### Local persistence
+## معماری و ساختار سورس
 
-On first launch, the app initializes demo courses, activities and events. After edits, it stores a JSON snapshot in `shared_preferences`, locally on the device, with an ordered write queue. There is no backend, account login or cloud synchronization. A JSON backup can be copied to the clipboard and imported from the profile page. This **does not implement a SQLite/Drift database**; the assignment explicitly permits local and mock data but exact alignment with `DATABASE_SCHEMA.md` cannot be confirmed until that file is available.
+برنامه از معماری ساده و تفکیک‌شده استفاده می‌کند. مدل‌ها مسئول ساختار و سریال‌سازی داده هستند. `AppStore` با `ChangeNotifier` وضعیت مشترک برنامه را مدیریت می‌کند و تغییرات را به UI اطلاع می‌دهد. صفحات و فرم‌ها از ویجت‌های مشترک استفاده می‌کنند. امکانات اختصاصی Android از طریق `MethodChannel` به Kotlin متصل شده‌اند.
 
-## Build instructions
+</div>
 
-Needs: Flutter 3.29.3+ compatible, Android SDK, JDK 17, internet on first dependency download.
-
-**Linux/macOS**:
-
-```bash
-cd CampusLife_403110241
-bash tool/build_apk.sh
+```text
+lib/
+├── main.dart                  # App initialization, theme and localization
+├── core/                      # Theme, dates, locale, editor routes, native bridges
+├── data/
+│   └── app_store.dart         # State, CRUD, persistence and validation
+├── models/
+│   └── entities.dart          # Domain models and JSON serialization
+├── pages/                     # App screens and navigation
+└── widgets/                   # Shared components and editor forms
+android/                       # Android configuration and Kotlin integration
+assets/                        # Official CampusLife logo
+test/                         # Unit and widget tests
+tool/                         # Local build scripts
 ```
 
-**Windows PowerShell**:
+<div dir="rtl">
 
-```powershell
-cd CampusLife_403110241
-powershell -ExecutionPolicy Bypass -File tool/build_apk.ps1
-```
+### ذخیره‌سازی و منطق داده‌ها
 
-Both scripts run:
+- مدل‌های اصلی: `Course`، `ClassMeeting`، `AcademicTask` و `CampusEvent` به‌همراه داده‌های چک‌لیست، فاز و آرشیو ترم.
+- داده‌ها در `SharedPreferences` به‌صورت JSON ذخیره می‌شوند؛ تغییرات به ترتیب در صف نوشتن ثبت می‌شوند.
+- حذف درس، فعالیت‌های وابسته به آن را نیز حذف می‌کند. زمان جلسات و ساختار فایل پشتیبان اعتبارسنجی می‌شوند.
+- معدل به شکل میانگین وزنی نمرات ثبت‌شده بر حسب تعداد واحد محاسبه می‌شود؛ درس‌های فاقد نمره در محاسبه وارد نمی‌شوند.
+- رابط فایل و تصویر، اعلان‌ها و امنیت محلی از امکانات بومی Android استفاده می‌کنند.
 
-1. `flutter create --platforms=android --project-name campuslife_403110241 --org ir.sharif.mp .` **only if the Flutter Gradle wrapper is missing**. The Flutter SDK supplies the wrapper and generated Android platform files; the binary wrapper cannot be distributed from this environment.
-2. `flutter pub get`
-3. `flutter analyze`
-4. `flutter test`
-5. `flutter build apk --release`
+## نصب و اجرا
 
-If all succeed, the artifact is: `build/app/outputs/flutter-apk/app-release.apk`.
+### نصب APK
 
-To run without building the release APK:
+فایل تحویلی: `CampusLife_403110241.apk` (حدود 58.1 MB). می‌توان فایل را مستقیماً روی گوشی Android نصب کرد. در صورت اتصال گوشی و فعال بودن USB debugging، دستور `adb install -r` نیز قابل استفاده است.
+
+### ساخت از سورس
+
+نسخه‌های زیر همان ترکیبی هستند که ساخت موفق APK با آن انجام شده است. برای بازتولید خروجی بهتر است از همین نسخه‌ها استفاده شود.
+
+| ابزار | نسخه |
+| --- | --- |
+| Flutter | `3.47.3` |
+| Dart | `3.13.3` |
+| JDK | `17` |
+| Gradle Wrapper | `8.14.3` |
+| Android Gradle Plugin | `8.11.1` |
+| Kotlin Gradle Plugin | `2.2.21` |
+| Android SDK | نصب‌شده و سازگار با Flutter |
+
+ابتدا Flutter، Android SDK و JDK را نصب و پیکربندی کنید. در اولین اجرا برای دریافت وابستگی‌ها اینترنت لازم است. در صورت خصوصی بودن مخزن، دسترسی GitHub نیز لازم است.
+
+</div>
 
 ```bash
+git clone https://github.com/FDamirchi/CampusLife_403110241.git
+cd CampusLife_403110241
+flutter doctor -v
+flutter pub get
+flutter analyze
+flutter test
 flutter run
 ```
 
-### GitHub Actions
+<div dir="rtl">
 
-Push this project to **your own repository**, open **Actions** and run `CampusLife Android build` (or trigger by pushing). If the CI job succeeds, download the `CampusLife-403110241-APK` artifact. CI is provided but **has not been executed here**.
+برای ساخت نسخه Release:
 
-## Mandatory package naming inconsistency
+</div>
 
-Assignment states `ir.sharif.mp.403110241`, but Android application IDs must have segments starting with a letter. So the valid and buildable identifier used here is **`ir.sharif.mp.s403110241`** (Kotlin namespace and Gradle application ID). Android app display name **is exactly `403110241`**. Ask the teaching assistant for a waiver/explanation; the source does **not** meet the literal invalid package requirement.
+```bash
+flutter build apk --release --no-pub
+```
 
-Reference: https://developer.android.com/build/configure-app-module
+<div dir="rtl">
 
-## Important verification checklist before submission
+مسیر خروجی:
 
-- [ ] Open the official `CampusLife_inspect.figcraft` and match each screen's sizes, colors, fonts, spacing, icons and assets. **Not done.**
-- [ ] Compare behavior with `Campuslife Product Overview.pdf` and adjust any differing flows. **Not done.**
-- [ ] Check database expectations against `DATABASE_SCHEMA.md`. **Not done.**
-- [ ] Add the approved `CampusLife_Logo.png` if its use is permitted. **Not done.**
-- [ ] Run `flutter analyze` and correct all reported errors/warnings. **Not run.**
-- [ ] Run `flutter test` and correct failures. **Not run.**
-- [ ] Run `flutter build apk --release` and test installing/opening the APK. **Not run.**
-- [ ] Test on 320dp and 400dp Android phones and at least one tablet; verify RTL and no overflowing widgets. **Not run.**
-- [ ] Test persistence by restarting app, activity completion, course meeting edits, calendar events, backups and corrupted import rejection. **Not manually run.**
-- [ ] Confirm package ID workaround with the course staff.
+</div>
 
-Current app uses **Gregorian** calendar dates (despite Persian RTL labels); it has not been confirmed whether the approved design requires a Jalali calendar. Notifications toggle records a preference only; it **does not schedule Android notifications**. Release APK is configured with the Flutter template's debug signing key, which is sufficient for local educational installation but not for Play Store release.
+```text
+build/app/outputs/flutter-apk/app-release.apk
+```
 
-## Presentation
+<div dir="rtl">
 
-See `PRESENTATION_FA.md` and `CampusLife_Presentation_403110241.pptx`. Demo scenarios and disclosure of unfinished validation are included. Before the final course presentation, replace the test status and add actual emulator screenshots after a successful build.
+در صورت محدودیت دسترسی به سرور Google، تنظیم زیر برای ساخت نهایی روی مک استفاده شد. مخازن Maven و Gradle پروژه نیز با Mirrorهای Aliyun تنظیم شده‌اند. این تنظیم فقط برای رفع مشکل دریافت وابستگی‌ها است و در زمان استفاده از اپلیکیشن لازم نیست.
 
-Official assignment: https://github.com/sahrif-mp-ir/14051-HW2
+</div>
+
+```bash
+export FLUTTER_STORAGE_BASE_URL=https://mirror.sjtu.edu.cn
+flutter build apk --release --no-pub
+```
+
+<div dir="rtl">
+
+فایل `.fvmrc` نسخه Flutter پروژه را ثبت می‌کند. استفاده از FVM اختیاری است و برای ساخت محلی موفق، Flutter نصب‌شده مستقیم استفاده شد. از ارتقای بدون نیاز نسخه‌های ابزار ساخت خودداری کنید.
+
+## آزمون و اعتبارسنجی
+
+نتایج اجرای محلی نسخه نهایی سورس (Commit `75d9fe8`):
+
+| آزمون | نتیجه |
+| --- | --- |
+| `flutter analyze` | بدون Issue |
+| `flutter test` | 21 از 21 تست موفق |
+| `flutter build apk --release --no-pub` | موفق؛ APK حدود 58.1 MB |
+| تست دستی روی Samsung Galaxy S26 Ultra | فرم‌ها و قابلیت‌های جدید بررسی و تأیید شدند |
+
+مجموعه تست‌های خودکار در پوشه `test/` قرار دارد و بخش‌هایی از منطق ذخیره‌سازی، مدیریت داده، چرخه عمر فرم‌ها، تاریخ و زبان، تنظیمات، معدل و رابط کاربری را پوشش می‌دهد. این نتیجه معادل پوشش صددرصدی تمام مسیرهای برنامه نیست.
+
+## سناریوی کوتاه نمایش برنامه
+
+1. یک درس با دو جلسه هفتگی ثبت کنید و آن را در جدول زمانی و تقویم مشاهده کنید.
+2. یک تکلیف با چک‌لیست بسازید، پیشرفت آن را تغییر دهید و موعدش را تمدید کنید.
+3. یک پروژه فازبندی‌شده، یک امتحان و یک رویداد ثبت کنید و آن‌ها را در خانه، تقویم یا جست‌وجو پیدا کنید.
+4. زبان، پوسته و روز آغاز هفته را تغییر دهید؛ سپس برنامه را ببندید و دوباره باز کنید.
+5. در مدیریت داده‌ها فایل JSON خروجی بگیرید و در صورت نیاز با داده‌های آزمایشی بازیابی را نمایش دهید.
+
+## ملاحظات پیاده‌سازی
+
+- **نام پکیج:** صورت تمرین `ir.sharif.mp.403110241` را درخواست می‌کند، اما قواعد Android برای Application ID ایجاب می‌کنند هر بخش با حرف شروع شود. به همین دلیل از `ir.sharif.mp.s403110241` استفاده شده است. این اختلاف باید با مسئول درس هماهنگ شود. نام نمایشی دقیقاً `403110241` است.
+- **پایگاه داده:** به‌جای Drift/SQLite پیشنهادی در سند Schema، ذخیره محلی مبتنی بر SharedPreferences و JSON پیاده شده است. داده‌ها نمونه و محلی هستند و سرور ندارند.
+- **طراحی:** ساختار صفحات و رنگ‌بندی بر مبنای Figcraft بررسی شده‌اند. فایل فونت‌های اصلی B Nazanin و Inter در مستندات تحویلی موجود نبود و از فونت جایگزین استفاده شده است. تطابق کامل پیکسلی و تمام اندازه‌های صفحه تأیید نشده‌اند.
+- **امنیت و اعلان:** PIN در شروع برنامه و بیومتریک در دستگاه‌های سازگار عمل می‌کنند؛ داده‌ها با این قفل رمزنگاری نمی‌شوند. زمان‌بندی اعلان‌ها تقریبی و تابع محدودیت‌های Android و مجوز کاربر است.
+- **امضای APK:** نسخه Release با کلید debug برای نصب و تحویل آموزشی امضا شده است، نه انتشار در فروشگاه.
+- **CI:** گردش‌کار موجود GitHub Actions هنوز از قالب اولیه است و موفقیت آن برای نسخه نهایی تأیید نشده؛ نتایج بالا مربوط به اجرای محلی هستند.
+
+## مستندات مرجع
+
+- [مخزن رسمی تمرین دوم](https://github.com/sahrif-mp-ir/14051-HW2)
+- [Figcraft Design](https://github.com/sahrif-mp-ir/14051-HW2/blob/main/CampusLife_inspect.figcraft)
+- [Project Overview](https://github.com/sahrif-mp-ir/14051-HW2/blob/main/Campuslife%20Product%20Overview.pdf)
+- [Database Schema](https://github.com/sahrif-mp-ir/14051-HW2/blob/main/DATABASE_SCHEMA.md)
+- [قواعد Android Application ID](https://developer.android.com/build/configure-app-module)
+
+</div>
