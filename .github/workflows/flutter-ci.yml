@@ -21,8 +21,6 @@ jobs:
           flutter-version: '3.47.3'
           channel: stable
           cache: true
-      - name: Generate missing Android bootstrap files
-        run: flutter create --platforms=android --project-name campuslife_403110241 --org ir.sharif.mp .
       - name: Check Android application identifier and display name
         run: |
           grep -F 'applicationId = "ir.sharif.mp.s403110241"' android/app/build.gradle.kts
